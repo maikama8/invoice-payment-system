@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if client else 'New' }} Client - Invoice Payment System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1>
+            <i class="bi bi-person{{ '-plus' if not client else '' }}"></i>
+            {{ 'Edit Client' if client else 'New Client' }}
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('clients.list_clients') }}">Clients</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    {{ 'Edit' if client else 'New' }}
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    <!-- Name Field -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">
+                            Client Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="name" 
+                               name="name" 
+                               value="{{ (form_data.name if form_data else client.name if client else '') }}"
+                               required
+                               maxlength="200">
+                        <div class="form-text">Full name or company name of the client</div>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" 
+                               class="form-control" 
+                               id="email" 
+                               name="email" 
+                               value="{{ (form_data.email if form_data else client.email if client else '') }}"
+                               required
+                               maxlength="200">
+                        <div class="form-text">Primary email address for invoices and communications</div>
+                    </div>
+
+                    <!-- Phone Field -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" 
+                               class="form-control" 
+                               id="phone" 
+                               name="phone" 
+                               value="{{ (form_data.phone if form_data else client.phone if client else '') }}"
+                               maxlength="50">
+                        <div class="form-text">Contact phone number (optional)</div>
+                    </div>
+
+                    <!-- Address Field -->
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" 
+                                  id="address" 
+                                  name="address" 
+                                  rows="3"
+                                  maxlength="500">{{ (form_data.address if form_data else client.address if client else '') }}</textarea>
+                        <div class="form-text">Full billing address (optional)</div>
+                    </div>
+
+                    <!-- Tax ID Field -->
+                    <div class="mb-3">
+                        <label for="tax_id" class="form-label">Tax ID / VAT Number</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="tax_id" 
+                               name="tax_id" 
+                               value="{{ (form_data.tax_id if form_data else client.tax_id if client else '') }}"
+                               maxlength="100">
+                        <div class="form-text">Tax identification number or VAT number (optional)</div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{{ url_for('clients.list_clients') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            {{ 'Update Client' if client else 'Create Client' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Sidebar -->
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-info-circle"></i> Help
+                </h5>
+                <p class="card-text small">
+                    <strong>Required Fields:</strong><br>
+                    Fields marked with <span class="text-danger">*</span> are required.
+                </p>
+                <p class="card-text small">
+                    <strong>Email Address:</strong><br>
+                    Must be unique. This email will be used to send invoices and payment reminders.
+                </p>
+                <p class="card-text small">
+                    <strong>Tax ID:</strong><br>
+                    Enter the client's tax identification number, VAT number, or similar business registration number if applicable.
+                </p>
+                {% if client %}
+                <hr>
+                <p class="card-text small text-muted">
+                    <strong>Created:</strong><br>
+                    {{ client.created_at.strftime('%Y-%m-%d %H:%M') if client.created_at else 'N/A' }}
+                </p>
+                {% if client.updated_at %}
+                <p class="card-text small text-muted">
+                    <strong>Last Updated:</strong><br>
+                    {{ client.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                </p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Client-side form validation
+(function() {
+    'use strict';
+    
+    // Get the form
+    var form = document.querySelector('form');
+    
+    // Add submit event listener
+    form.addEventListener('submit', function(event) {
+        // Check if form is valid
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        
+        form.classList.add('was-validated');
+    }, false);
+})();
+</script>
+{% endblock %}

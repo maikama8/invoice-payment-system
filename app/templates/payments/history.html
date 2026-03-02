@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Payment History - Invoice {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>
+            <i class="bi bi-clock-history"></i> Payment History
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('invoices.list_invoices') }}">Invoices</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}">{{ invoice.invoice_number }}</a>
+                </li>
+                <li class="breadcrumb-item active">Payment History</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if invoice.status.name != 'PAID' %}
+        <a href="{{ url_for('payments.record_payment', invoice_id=invoice.id) }}" 
+           class="btn btn-primary">
+            <i class="bi bi-cash-coin"></i> Record Payment
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Payment History Table -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Payment Transactions</h5>
+            </div>
+            <div class="card-body">
+                {% if payments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>
+                                    <i class="bi bi-calendar3"></i>
+                                    {{ payment.payment_date.strftime('%B %d, %Y') }}
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ payment.created_at.strftime('%I:%M %p') if payment.created_at else '' }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong class="text-success">
+                                        {{ invoice.currency }} {{ '{:,.2f}'.format(payment.amount) }}
+                                    </strong>
+                                </td>
+                                <td>
+                                    {% if payment.payment_method %}
+                                    <span class="badge bg-info">{{ payment.payment_method }}</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if payment.notes %}
+                                    {{ payment.notes }}
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td><strong>Total Paid:</strong></td>
+                                <td colspan="3">
+                                    <strong class="text-success">
+                                        {{ invoice.currency }} {{ '{:,.2f}'.format(total_paid) }}
+                                    </strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <p class="text-muted mt-3">No payments recorded yet.</p>
+                    {% if invoice.status.name != 'PAID' %}
+                    <a href="{{ url_for('payments.record_payment', invoice_id=invoice.id) }}" 
+                       class="btn btn-primary">
+                        <i class="bi bi-cash-coin"></i> Record First Payment
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Payment Summary -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Payment Summary</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Invoice Number:</strong></p>
+                <p class="text-muted mb-3">{{ invoice.invoice_number }}</p>
+
+                <p class="mb-2"><strong>Client:</strong></p>
+                <p class="text-muted mb-3">{{ invoice.client.name }}</p>
+
+                <hr>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Amount:</span>
+                        <strong>{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Paid:</span>
+                        <strong class="text-success">{{ invoice.currency }} {{ '{:,.2f}'.format(total_paid) }}</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span><strong>Remaining Balance:</strong></span>
+                        <strong class="{% if remaining_balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ invoice.currency }} {{ '{:,.2f}'.format(remaining_balance) }}
+                        </strong>
+                    </div>
+                </div>
+
+                <p class="mb-2"><strong>Status:</strong></p>
+                <p>
+                    {% if invoice.status.name == 'PAID' %}
+                    <span class="badge bg-success fs-6">{{ invoice.status.value }}</span>
+                    {% elif invoice.status.name == 'OVERDUE' %}
+                    <span class="badge bg-danger fs-6">{{ invoice.status.value }}</span>
+                    {% elif invoice.status.name == 'PARTIALLY_PAID' %}
+                    <span class="badge bg-warning fs-6">{{ invoice.status.value }}</span>
+                    {% else %}
+                    <span class="badge bg-secondary fs-6">{{ invoice.status.value }}</span>
+                    {% endif %}
+                </p>
+
+                {% if remaining_balance > 0 %}
+                <hr>
+                <div class="d-grid">
+                    <a href="{{ url_for('payments.record_payment', invoice_id=invoice.id) }}" 
+                       class="btn btn-primary">
+                        <i class="bi bi-cash-coin"></i> Record Payment
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Invoice Details -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Invoice Details</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Invoice Date:</strong></p>
+                <p class="text-muted mb-3">{{ invoice.invoice_date.strftime('%B %d, %Y') }}</p>
+
+                <p class="mb-2"><strong>Due Date:</strong></p>
+                <p class="text-muted mb-3">{{ invoice.due_date.strftime('%B %d, %Y') }}</p>
+
+                <p class="mb-2"><strong>Number of Payments:</strong></p>
+                <p class="text-muted mb-3">{{ payments|length }}</p>
+
+                <hr>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}" 
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-file-earmark-text"></i> View Invoice
+                    </a>
+                    <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}" 
+                       class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-download"></i> Download PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

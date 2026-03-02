@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if invoice else 'New' }} Invoice - Invoice Payment System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>
+            <i class="bi bi-file-earmark-{{ 'text' if invoice else 'plus' }}"></i>
+            {{ 'Edit Invoice' if invoice else 'New Invoice' }}
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('invoices.list_invoices') }}">Invoices</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    {{ 'Edit' if invoice else 'New' }}
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-9 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" id="invoiceForm" novalidate>
+                    {% if not invoice %}
+                    <!-- Client Selection (only for new invoices) -->
+                    <div class="mb-3">
+                        <label for="client_id" class="form-label">
+                            Client <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="client_id" name="client_id" required>
+                            <option value="">Select a client...</option>
+                            {% for client in clients %}
+                            <option value="{{ client.id }}" 
+                                    {% if form_data and form_data.get('client_id')|int == client.id %}selected{% endif %}>
+                                {{ client.name }} ({{ client.email }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            Select the client for this invoice. 
+                            <a href="{{ url_for('clients.create_client') }}" target="_blank">Create new client</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Display client info for edit -->
+                    <div class="mb-3">
+                        <label class="form-label">Client</label>
+                        <div class="form-control-plaintext">
+                            <strong>{{ invoice.client.name }}</strong> ({{ invoice.client.email }})
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <!-- Invoice Date -->
+                        <div class="col-md-4 mb-3">
+                            <label for="invoice_date" class="form-label">
+                                Invoice Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="invoice_date" 
+                                   name="invoice_date" 
+                                   value="{{ (form_data.invoice_date if form_data else invoice.invoice_date.strftime('%Y-%m-%d') if invoice else '') }}"
+                                   {% if invoice %}readonly{% else %}required{% endif %}>
+                        </div>
+
+                        <!-- Due Date -->
+                        <div class="col-md-4 mb-3">
+                            <label for="due_date" class="form-label">
+                                Due Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="due_date" 
+                                   name="due_date" 
+                                   value="{{ (form_data.due_date if form_data else invoice.due_date.strftime('%Y-%m-%d') if invoice else '') }}"
+                                   required>
+                        </div>
+
+                        {% if not invoice %}
+                        <!-- Currency (only for new invoices) -->
+                        <div class="col-md-4 mb-3">
+                            <label for="currency" class="form-label">Currency</label>
+                            <select class="form-select" id="currency" name="currency">
+                                <option value="NGN" {% if not form_data or form_data.get('currency') == 'NGN' %}selected{% endif %}>NGN (₦)</option>
+                                <option value="USD" {% if form_data and form_data.get('currency') == 'USD' %}selected{% endif %}>USD ($)</option>
+                                <option value="EUR" {% if form_data and form_data.get('currency') == 'EUR' %}selected{% endif %}>EUR (€)</option>
+                                <option value="GBP" {% if form_data and form_data.get('currency') == 'GBP' %}selected{% endif %}>GBP (£)</option>
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if not invoice %}
+                    <!-- Line Items (only for new invoices) -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Line Items <span class="text-danger">*</span>
+                        </label>
+                        <div id="lineItemsContainer">
+                            <!-- Line items will be added here -->
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addLineItem()">
+                            <i class="bi bi-plus-circle"></i> Add Line Item
+                        </button>
+                    </div>
+
+                    <!-- Tax Rate -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="tax_rate" class="form-label">Tax Rate (%)</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="tax_rate" 
+                                   name="tax_rate" 
+                                   value="{{ (form_data.tax_rate if form_data else '0') }}"
+                                   min="0"
+                                   max="100"
+                                   step="0.01">
+                            <div class="form-text">Enter tax rate as percentage (e.g., 7.5 for 7.5%)</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Notes -->
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea class="form-control" 
+                                  id="notes" 
+                                  name="notes" 
+                                  rows="3"
+                                  maxlength="1000">{{ (form_data.notes if form_data else invoice.notes if invoice else '') }}</textarea>
+                        <div class="form-text">Optional notes or payment instructions</div>
+                    </div>
+
+                    {% if not invoice %}
+                    <!-- Send Email Option -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" 
+                               class="form-check-input" 
+                               id="send_email" 
+                               name="send_email"
+                               {% if not form_data or form_data.get('send_email') %}checked{% endif %}>
+                        <label class="form-check-label" for="send_email">
+                            Send invoice email to client after creation
+                        </label>
+                    </div>
+                    {% endif %}
+
+                    <!-- Form Actions -->
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mt-4">
+                        <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            {{ 'Update Invoice' if invoice else 'Create Invoice' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Sidebar -->
+    <div class="col-lg-3">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-info-circle"></i> Help
+                </h5>
+                <p class="card-text small">
+                    <strong>Required Fields:</strong><br>
+                    Fields marked with <span class="text-danger">*</span> are required.
+                </p>
+                {% if not invoice %}
+                <p class="card-text small">
+                    <strong>Line Items:</strong><br>
+                    Add at least one line item with description, quantity, and unit price. The total will be calculated automatically.
+                </p>
+                <p class="card-text small">
+                    <strong>Tax Rate:</strong><br>
+                    Enter the tax rate as a percentage. For example, enter 7.5 for 7.5% tax.
+                </p>
+                {% else %}
+                <p class="card-text small">
+                    <strong>Editing:</strong><br>
+                    You can only edit the due date and notes. To change line items or amounts, create a new invoice.
+                </p>
+                {% endif %}
+                <p class="card-text small">
+                    <strong>Currency:</strong><br>
+                    Supported currencies: NGN (₦), USD ($), EUR (€), GBP (£)
+                </p>
+                {% if invoice %}
+                <hr>
+                <p class="card-text small text-muted">
+                    <strong>Invoice Number:</strong><br>
+                    {{ invoice.invoice_number }}
+                </p>
+                <p class="card-text small text-muted">
+                    <strong>Status:</strong><br>
+                    {{ invoice.status.value }}
+                </p>
+                <p class="card-text small text-muted">
+                    <strong>Created:</strong><br>
+                    {{ invoice.created_at.strftime('%Y-%m-%d %H:%M') if invoice.created_at else 'N/A' }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let lineItemCount = 0;
+
+function addLineItem() {
+    const container = document.getElementById('lineItemsContainer');
+    const itemDiv = document.createElement('div');
+    itemDiv.className = 'card mb-2';
+    itemDiv.id = `lineItem_${lineItemCount}`;
+    
+    itemDiv.innerHTML = `
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-12 col-md-5">
+                    <label class="form-label">Description <span class="text-danger">*</span></label>
+                    <input type="text" 
+                           class="form-control" 
+                           name="item_description_${lineItemCount}" 
+                           required>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                    <input type="number" 
+                           class="form-control" 
+                           name="item_quantity_${lineItemCount}" 
+                           min="0.01"
+                           step="0.01"
+                           required>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Unit Price <span class="text-danger">*</span></label>
+                    <input type="number" 
+                           class="form-control" 
+                           name="item_unit_price_${lineItemCount}" 
+                           min="0.01"
+                           step="0.01"
+                           required>
+                </div>
+                <div class="col-12 col-md-2 d-flex align-items-end">
+                    <button type="button" 
+                            class="btn btn-sm btn-outline-danger w-100" 
+                            onclick="removeLineItem(${lineItemCount})">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(itemDiv);
+    lineItemCount++;
+}
+
+function removeLineItem(index) {
+    const item = document.getElementById(`lineItem_${index}`);
+    if (item) {
+        item.remove();
+    }
+}
+
+// Add first line item on page load for new invoices
+{% if not invoice %}
+document.addEventListener('DOMContentLoaded', function() {
+    addLineItem();
+});
+{% endif %}
+
+// Form validation
+(function() {
+    'use strict';
+    
+    const form = document.getElementById('invoiceForm');
+    
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        
+        form.classList.add('was-validated');
+    }, false);
+})();
+
+// Set default invoice date to today for new invoices
+{% if not invoice %}
+document.addEventListener('DOMContentLoaded', function() {
+    const invoiceDateInput = document.getElementById('invoice_date');
+    if (!invoiceDateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        invoiceDateInput.value = today;
+    }
+    
+    // Set default due date to 30 days from invoice date
+    const dueDateInput = document.getElementById('due_date');
+    if (!dueDateInput.value) {
+        const dueDate = new Date();
+        dueDate.setDate(dueDate.getDate() + 30);
+        dueDateInput.value = dueDate.toISOString().split('T')[0];
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

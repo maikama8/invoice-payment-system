@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Invoice Payment System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">Welcome to Invoice Payment System</h1>
+            <p class="lead">Manage your invoices, clients, and payments all in one place.</p>
+            <hr class="my-4">
+            <p>Get started by exploring the features available in the navigation menu.</p>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary btn-lg" href="#" role="button">
+                    <i class="bi bi-speedometer2"></i> View Dashboard
+                </a>
+                <a class="btn btn-outline-primary btn-lg" href="#" role="button">
+                    <i class="bi bi-file-earmark-text"></i> Create Invoice
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-file-earmark-text text-primary"></i> Invoices
+                </h5>
+                <p class="card-text">Create, manage, and track your invoices with ease.</p>
+                <a href="#" class="btn btn-sm btn-outline-primary">Manage Invoices</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-people text-success"></i> Clients
+                </h5>
+                <p class="card-text">Maintain your client database and contact information.</p>
+                <a href="#" class="btn btn-sm btn-outline-success">Manage Clients</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-cash-coin text-warning"></i> Payments
+                </h5>
+                <p class="card-text">Record and track payments for your invoices.</p>
+                <a href="#" class="btn btn-sm btn-outline-warning">View Payments</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

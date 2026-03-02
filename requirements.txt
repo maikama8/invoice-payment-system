@@ -1,0 +1,34 @@
+# Web Framework
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+
+# Database
+SQLAlchemy==2.0.23
+
+# PDF Generation
+reportlab==4.0.7
+
+# Email Service
+sendgrid==6.11.0
+
+# Task Scheduling
+APScheduler==3.10.4
+
+# HTTP Requests (for currency API)
+requests==2.31.0
+
+# Date Utilities
+python-dateutil==2.8.2
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Testing
+pytest==7.4.3
+pytest-flask==1.3.0
+pytest-cov==4.1.0
+
+# Development
+black==23.12.1
+flake8==6.1.0
