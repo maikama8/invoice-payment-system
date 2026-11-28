@@ -3,21 +3,11 @@
 {% block title %}Access Denied - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 text-center">
-        <div class="error-template">
-            <h1 class="display-1 text-danger">403</h1>
-            <h2>Access Denied</h2>
-            <p class="lead">You don't have permission to access this resource.</p>
-            <div class="error-actions mt-4">
-                <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-house"></i> Go to Home
-                </a>
-                <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
-                    <i class="bi bi-arrow-left"></i> Go Back
-                </a>
-            </div>
-        </div>
-    </div>
+<p class="error-mark is-due" aria-hidden="true">403</p>
+<h1>Access Denied</h1>
+<p class="deck">You don't have permission to access this resource.</p>
+<div class="actions mt-4">
+    <a href="{{ url_for('main.index') }}" class="btn btn-solid">Go to Home</a>
+    <a href="javascript:history.back()" class="btn btn-line">Go Back</a>
 </div>
 {% endblock %}

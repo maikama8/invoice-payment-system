@@ -3,253 +3,222 @@
 {% block title %}Invoices - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12 col-md-8 mb-2 mb-md-0">
-        <h1><i class="bi bi-file-earmark-text"></i> Invoices</h1>
+<header class="page-head">
+    <div>
+        <p class="eyebrow">Ledger</p>
+        <h1>Invoices</h1>
+        <p class="deck">Open balances sit above settled ones. Search by number, client, status, or date.</p>
     </div>
-    <div class="col-12 col-md-4 text-md-end">
-        <a href="{{ url_for('invoices.create_invoice') }}" class="btn btn-primary w-100 w-md-auto">
-            <i class="bi bi-plus-circle"></i> New Invoice
-        </a>
+    <div class="actions">
+        <a href="{{ url_for('invoices.create_invoice') }}" class="btn btn-solid">New Invoice</a>
     </div>
-</div>
+</header>
 
-<!-- Search and Filter Form -->
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="GET" action="{{ url_for('invoices.list_invoices') }}" class="row g-3">
-            <!-- Search -->
-            <div class="col-md-4">
-                <label for="q" class="form-label">Search</label>
-                <input type="text" 
-                       class="form-control" 
-                       id="q"
-                       name="q" 
-                       placeholder="Invoice number or client name..." 
-                       value="{{ search_query or '' }}">
-            </div>
-            
-            <!-- Status Filter -->
-            <div class="col-md-2">
-                <label for="status" class="form-label">Status</label>
-                <select class="form-select" id="status" name="status">
-                    <option value="">All Statuses</option>
-                    {% for status in payment_statuses %}
-                    <option value="{{ status.name }}" {% if status_filter == status.name %}selected{% endif %}>
-                        {{ status.value }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-            
-            <!-- Date From -->
-            <div class="col-md-2">
-                <label for="date_from" class="form-label">From Date</label>
-                <input type="date" 
-                       class="form-control" 
-                       id="date_from"
-                       name="date_from" 
-                       value="{{ date_from or '' }}">
-            </div>
-            
-            <!-- Date To -->
-            <div class="col-md-2">
-                <label for="date_to" class="form-label">To Date</label>
-                <input type="date" 
-                       class="form-control" 
-                       id="date_to"
-                       name="date_to" 
-                       value="{{ date_to or '' }}">
-            </div>
-            
-            <!-- Sort By -->
-            <div class="col-md-2">
-                <label for="sort" class="form-label">Sort By</label>
-                <select class="form-select" id="sort" name="sort">
-                    <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Date</option>
-                    <option value="amount" {% if sort_by == 'amount' %}selected{% endif %}>Amount</option>
-                    <option value="client" {% if sort_by == 'client' %}selected{% endif %}>Client</option>
-                </select>
-            </div>
-            
-            <!-- Hidden sort order -->
-            <input type="hidden" name="order" value="{{ sort_order }}">
-            
-            <!-- Submit Buttons -->
-            <div class="col-12">
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search"></i> Search
-                    </button>
-                    <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-x-circle"></i> Clear
-                    </a>
-                    <button type="button" class="btn btn-outline-secondary" onclick="toggleSortOrder()">
-                        <i class="bi bi-arrow-{{ 'up' if sort_order == 'asc' else 'down' }}"></i>
-                        {{ 'Ascending' if sort_order == 'asc' else 'Descending' }}
-                    </button>
-                </div>
-            </div>
-        </form>
+<section class="ledger">
+    <div class="ledger-head">
+        <div>
+            <h2>Find an invoice</h2>
+        </div>
     </div>
-</div>
+    <form method="GET" action="{{ url_for('invoices.list_invoices') }}" class="row g-3 mt-2">
+        <div class="col-md-4 field">
+            <label for="q" class="form-label">Search</label>
+            <input type="text"
+                   class="form-control"
+                   id="q"
+                   name="q"
+                   placeholder="Invoice number or client name..."
+                   value="{{ search_query or '' }}">
+        </div>
+        <div class="col-md-2 field">
+            <label for="status" class="form-label">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">All Statuses</option>
+                {% for status in payment_statuses %}
+                <option value="{{ status.name }}" {% if status_filter == status.name %}selected{% endif %}>
+                    {{ status.value }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 field">
+            <label for="date_from" class="form-label">From Date</label>
+            <input type="date"
+                   class="form-control"
+                   id="date_from"
+                   name="date_from"
+                   value="{{ date_from or '' }}">
+        </div>
+        <div class="col-md-2 field">
+            <label for="date_to" class="form-label">To Date</label>
+            <input type="date"
+                   class="form-control"
+                   id="date_to"
+                   name="date_to"
+                   value="{{ date_to or '' }}">
+        </div>
+        <div class="col-md-2 field">
+            <label for="sort" class="form-label">Sort By</label>
+            <select class="form-select" id="sort" name="sort">
+                <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Date</option>
+                <option value="amount" {% if sort_by == 'amount' %}selected{% endif %}>Amount</option>
+                <option value="client" {% if sort_by == 'client' %}selected{% endif %}>Client</option>
+            </select>
+        </div>
+        <input type="hidden" name="order" value="{{ sort_order }}">
+        <div class="col-12">
+            <div class="actions">
+                <button type="submit" class="btn btn-solid">Search</button>
+                <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-line">Clear</a>
+                <button type="button" class="btn btn-ghost" onclick="toggleSortOrder()">
+                    {{ 'Ascending' if sort_order == 'asc' else 'Descending' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
 
-<!-- Invoices List -->
 {% if invoices %}
-<div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Invoice #</th>
-                        <th>Client</th>
-                        <th>Date</th>
-                        <th>Due Date</th>
-                        <th class="text-end">Amount</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for invoice in invoices %}
-                    <tr>
-                        <td>
-                            <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}">
-                                <strong>{{ invoice.invoice_number }}</strong>
+<section class="ledger">
+    <div class="table-meta">
+        <p>
+            Showing {{ invoices|length }} of {{ pagination.total }} invoice{{ 's' if pagination.total != 1 else '' }}
+            (Page {{ pagination.page }} of {{ pagination.pages }})
+        </p>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover ledger-table">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Due Date</th>
+                    <th class="text-end">Amount</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td class="cell-invoice">
+                        <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}">
+                            <strong>{{ invoice.invoice_number }}</strong>
+                        </a>
+                    </td>
+                    <td class="cell-client">{{ invoice.client.name }}</td>
+                    <td class="cell-date">{{ invoice.invoice_date.strftime('%Y-%m-%d') }}</td>
+                    <td class="cell-date{% if invoice.status.name == 'OVERDUE' %} due-overdue{% endif %}">{{ invoice.due_date.strftime('%Y-%m-%d') }}</td>
+                    <td class="text-end num">
+                        <strong>{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}</strong>
+                    </td>
+                    <td>
+                        {% if invoice.status.name == 'PAID' %}
+                        <span class="stamp">{{ invoice.status.value }}</span>
+                        {% elif invoice.status.name == 'OVERDUE' %}
+                        <span class="status status-overdue">{{ invoice.status.value }}</span>
+                        {% else %}
+                        <span class="status">{{ invoice.status.value }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}"
+                               class="btn btn-line"
+                               title="View"
+                               aria-label="View invoice">
+                                View
                             </a>
-                        </td>
-                        <td>{{ invoice.client.name }}</td>
-                        <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') }}</td>
-                        <td>{{ invoice.due_date.strftime('%Y-%m-%d') }}</td>
-                        <td class="text-end">
-                            <strong>{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}</strong>
-                        </td>
-                        <td>
-                            {% if invoice.status.name == 'PAID' %}
-                            <span class="badge bg-success">{{ invoice.status.value }}</span>
-                            {% elif invoice.status.name == 'OVERDUE' %}
-                            <span class="badge bg-danger">{{ invoice.status.value }}</span>
-                            {% elif invoice.status.name == 'PARTIALLY_PAID' %}
-                            <span class="badge bg-warning">{{ invoice.status.value }}</span>
-                            {% else %}
-                            <span class="badge bg-secondary">{{ invoice.status.value }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-end">
-                            <div class="btn-group btn-group-sm" role="group">
-                                <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}" 
-                                   class="btn btn-outline-primary"
-                                   title="View"
-                                   aria-label="View invoice">
-                                    <i class="bi bi-eye"></i><span class="d-none d-lg-inline ms-1">View</span>
-                                </a>
-                                <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}" 
-                                   class="btn btn-outline-success"
-                                   title="Download PDF"
-                                   aria-label="Download PDF">
-                                    <i class="bi bi-download"></i><span class="d-none d-lg-inline ms-1">PDF</span>
-                                </a>
-                                <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}" 
-                                   class="btn btn-outline-secondary"
-                                   title="Edit"
-                                   aria-label="Edit invoice">
-                                    <i class="bi bi-pencil"></i><span class="d-none d-lg-inline ms-1">Edit</span>
-                                </a>
-                                <button type="button" 
-                                        class="btn btn-outline-danger"
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#deleteModal{{ invoice.id }}"
-                                        title="Delete"
-                                        aria-label="Delete invoice">
-                                    <i class="bi bi-trash"></i><span class="d-none d-lg-inline ms-1">Delete</span>
-                                </button>
+                            <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}"
+                               class="btn btn-outline-success"
+                               title="Download PDF"
+                               aria-label="Download PDF">
+                                PDF
+                            </a>
+                            <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}"
+                               class="btn btn-line"
+                               title="Edit"
+                               aria-label="Edit invoice">
+                                Edit
+                            </a>
+                            <button type="button"
+                                    class="btn btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal{{ invoice.id }}"
+                                    title="Delete"
+                                    aria-label="Delete invoice">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="deleteModal{{ invoice.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title h5">Confirm Delete</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
-                        </td>
-                    </tr>
-                    
-                    <!-- Delete Confirmation Modal -->
-                    <div class="modal fade" id="deleteModal{{ invoice.id }}" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Confirm Delete</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p>Are you sure you want to delete invoice <strong>{{ invoice.invoice_number }}</strong>?</p>
-                                    <p class="text-muted small">
-                                        <i class="bi bi-exclamation-triangle"></i> 
-                                        This action cannot be undone. The invoice and its PDF will be permanently deleted.
-                                    </p>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    <form method="POST" action="{{ url_for('invoices.delete_invoice', invoice_id=invoice.id) }}" style="display: inline;">
-                                        <button type="submit" class="btn btn-danger">Delete</button>
-                                    </form>
-                                </div>
+                            <div class="modal-body">
+                                <p>Are you sure you want to delete invoice <strong>{{ invoice.invoice_number }}</strong>?</p>
+                                <p class="text-muted small">This action cannot be undone. The invoice and its PDF will be permanently deleted.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                                <form method="POST" action="{{ url_for('invoices.delete_invoice', invoice_id=invoice.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
                             </div>
                         </div>
                     </div>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        
-        <!-- Pagination -->
-        {% if pagination.pages > 1 %}
-        <nav aria-label="Invoice pagination" class="mt-3">
-            <ul class="pagination justify-content-center">
-                <!-- Previous -->
-                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-                    <a class="page-link" 
-                       href="{{ url_for('invoices.list_invoices', page=pagination.prev_num, q=search_query, status=status_filter, date_from=date_from, date_to=date_to, sort=sort_by, order=sort_order) if pagination.has_prev else '#' }}">
-                        Previous
-                    </a>
-                </li>
-                
-                <!-- Page numbers -->
-                {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-                    {% if page_num %}
-                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                            <a class="page-link" 
-                               href="{{ url_for('invoices.list_invoices', page=page_num, q=search_query, status=status_filter, date_from=date_from, date_to=date_to, sort=sort_by, order=sort_order) }}">
-                                {{ page_num }}
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled">
-                            <span class="page-link">...</span>
-                        </li>
-                    {% endif %}
+                </div>
                 {% endfor %}
-                
-                <!-- Next -->
-                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-                    <a class="page-link" 
-                       href="{{ url_for('invoices.list_invoices', page=pagination.next_num, q=search_query, status=status_filter, date_from=date_from, date_to=date_to, sort=sort_by, order=sort_order) if pagination.has_next else '#' }}">
-                        Next
-                    </a>
-                </li>
-            </ul>
-        </nav>
-        {% endif %}
-        
-        <div class="mt-3 text-muted">
-            <i class="bi bi-info-circle"></i> 
-            Showing {{ invoices|length }} of {{ pagination.total }} invoice{{ 's' if pagination.total != 1 else '' }}
-            (Page {{ pagination.page }} of {{ pagination.pages }})
-        </div>
+            </tbody>
+        </table>
     </div>
-</div>
+
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Invoice pagination" class="mt-3">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('invoices.list_invoices', page=pagination.prev_num, q=search_query, status=status_filter, date_from=date_from, date_to=date_to, sort=sort_by, order=sort_order) if pagination.has_prev else '#' }}">
+                    Previous
+                </a>
+            </li>
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link"
+                           href="{{ url_for('invoices.list_invoices', page=page_num, q=search_query, status=status_filter, date_from=date_from, date_to=date_to, sort=sort_by, order=sort_order) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('invoices.list_invoices', page=pagination.next_num, q=search_query, status=status_filter, date_from=date_from, date_to=date_to, sort=sort_by, order=sort_order) if pagination.has_next else '#' }}">
+                    Next
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+</section>
 {% else %}
-<div class="alert alert-info">
-    <i class="bi bi-info-circle"></i>
+<div class="empty">
+    <p class="empty-title">No invoices on this sheet</p>
     {% if search_query or status_filter or date_from or date_to %}
-        No invoices found matching your search criteria.
+        <p>No invoices found matching your search criteria.</p>
     {% else %}
-        No invoices found. <a href="{{ url_for('invoices.create_invoice') }}">Create your first invoice</a>.
+        <p>No invoices found. <a href="{{ url_for('invoices.create_invoice') }}">Create your first invoice</a>.</p>
     {% endif %}
 </div>
 {% endif %}

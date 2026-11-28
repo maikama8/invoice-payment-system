@@ -3,21 +3,11 @@
 {% block title %}Page Not Found - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 text-center">
-        <div class="error-template">
-            <h1 class="display-1 text-primary">404</h1>
-            <h2>Page Not Found</h2>
-            <p class="lead">Sorry, the page you are looking for does not exist.</p>
-            <div class="error-actions mt-4">
-                <a href="{{ url_for('main.index') if 'main.index' in url_map else '/' }}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-house"></i> Go to Home
-                </a>
-                <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
-                    <i class="bi bi-arrow-left"></i> Go Back
-                </a>
-            </div>
-        </div>
-    </div>
+<p class="error-mark" aria-hidden="true">404</p>
+<h1>Page Not Found</h1>
+<p class="deck">Sorry, the page you are looking for does not exist.</p>
+<div class="actions mt-4">
+    <a href="{{ url_for('main.index') if 'main.index' in url_map else '/' }}" class="btn btn-solid">Go to Home</a>
+    <a href="javascript:history.back()" class="btn btn-line">Go Back</a>
 </div>
 {% endblock %}

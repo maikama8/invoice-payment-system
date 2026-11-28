@@ -3,11 +3,10 @@
 {% block title %}Invoice {{ invoice.invoice_number }} - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-md-8">
-        <h1>
-            <i class="bi bi-file-earmark-text"></i> Invoice {{ invoice.invoice_number }}
-        </h1>
+<header class="page-head">
+    <div>
+        <p class="eyebrow">Invoice file</p>
+        <h1>Invoice {{ invoice.invoice_number }}</h1>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
@@ -17,333 +16,245 @@
             </ol>
         </nav>
     </div>
-    <div class="col-md-4 text-end">
-        <div class="btn-group" role="group">
-            <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}" 
-               class="btn btn-success">
-                <i class="bi bi-download"></i> Download PDF
-            </a>
-            <button type="button" 
-                    class="btn btn-primary"
-                    data-bs-toggle="modal" 
-                    data-bs-target="#sendEmailModal">
-                <i class="bi bi-envelope"></i> Send Email
-            </button>
-            <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}" 
-               class="btn btn-outline-secondary">
-                <i class="bi bi-pencil"></i> Edit
-            </a>
-        </div>
+    <div class="actions">
+        <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}" class="btn btn-success">Download PDF</a>
+        <button type="button" class="btn btn-solid" data-bs-toggle="modal" data-bs-target="#sendEmailModal">Send Email</button>
+        <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}" class="btn btn-line">Edit</a>
     </div>
-</div>
+</header>
 
 <div class="row">
-    <!-- Invoice Details -->
     <div class="col-md-8">
-        <div class="card mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Invoice Details</h5>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <p class="mb-1"><strong>Invoice Number:</strong></p>
-                        <p class="text-muted">{{ invoice.invoice_number }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="mb-1"><strong>Status:</strong></p>
-                        <p>
-                            {% if invoice.status.name == 'PAID' %}
-                            <span class="badge bg-success fs-6">{{ invoice.status.value }}</span>
-                            {% elif invoice.status.name == 'OVERDUE' %}
-                            <span class="badge bg-danger fs-6">{{ invoice.status.value }}</span>
-                            {% elif invoice.status.name == 'PARTIALLY_PAID' %}
-                            <span class="badge bg-warning fs-6">{{ invoice.status.value }}</span>
-                            {% else %}
-                            <span class="badge bg-secondary fs-6">{{ invoice.status.value }}</span>
-                            {% endif %}
-                        </p>
-                    </div>
+        <section class="ledger">
+            <div class="ledger-head">
+                <div>
+                    <h2>Invoice Details</h2>
                 </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <p class="mb-1"><strong>Invoice Date:</strong></p>
-                        <p class="text-muted">{{ invoice.invoice_date.strftime('%B %d, %Y') }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="mb-1"><strong>Due Date:</strong></p>
-                        <p class="text-muted">{{ invoice.due_date.strftime('%B %d, %Y') }}</p>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <p class="mb-1"><strong>Currency:</strong></p>
-                        <p class="text-muted">{{ invoice.currency }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="mb-1"><strong>Created:</strong></p>
-                        <p class="text-muted">{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') if invoice.created_at else 'N/A' }}</p>
-                    </div>
+                <div>
+                    {% if invoice.status.name == 'PAID' %}
+                    <span class="stamp">{{ invoice.status.value }}</span>
+                    {% elif invoice.status.name == 'OVERDUE' %}
+                    <span class="status status-overdue">{{ invoice.status.value }}</span>
+                    {% else %}
+                    <span class="status">{{ invoice.status.value }}</span>
+                    {% endif %}
                 </div>
             </div>
-        </div>
-
-        <!-- Client Information -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Bill To</h5>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <p class="stat-label">Invoice Number</p>
+                    <p class="invoice-no">{{ invoice.invoice_number }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="stat-label">Status</p>
+                    <p>
+                        {% if invoice.status.name == 'PAID' %}
+                        <span class="stamp">{{ invoice.status.value }}</span>
+                        {% elif invoice.status.name == 'OVERDUE' %}
+                        <span class="status status-overdue">{{ invoice.status.value }}</span>
+                        {% else %}
+                        <span class="status">{{ invoice.status.value }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p class="stat-label">Invoice Date</p>
+                    <p class="cell-date">{{ invoice.invoice_date.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="stat-label">Due Date</p>
+                    <p class="cell-date{% if invoice.status.name == 'OVERDUE' %} due-overdue{% endif %}">{{ invoice.due_date.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="stat-label">Currency</p>
+                    <p>{{ invoice.currency }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="stat-label">Created</p>
+                    <p class="cell-date">{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') if invoice.created_at else 'N/A' }}</p>
+                </div>
             </div>
-            <div class="card-body">
-                <p class="mb-1"><strong>{{ invoice.client.name }}</strong></p>
+        </section>
+
+        <section class="ledger">
+            <div class="ledger-head">
+                <h2>Bill To</h2>
+            </div>
+            <div class="mt-3">
+                <p class="cell-client mb-1">{{ invoice.client.name }}</p>
                 {% if invoice.client.email %}
-                <p class="mb-1">
-                    <i class="bi bi-envelope"></i> 
-                    <a href="mailto:{{ invoice.client.email }}">{{ invoice.client.email }}</a>
-                </p>
+                <p class="mb-1"><a href="mailto:{{ invoice.client.email }}">{{ invoice.client.email }}</a></p>
                 {% endif %}
                 {% if invoice.client.phone %}
-                <p class="mb-1">
-                    <i class="bi bi-telephone"></i> {{ invoice.client.phone }}
-                </p>
+                <p class="mb-1">{{ invoice.client.phone }}</p>
                 {% endif %}
                 {% if invoice.client.address %}
-                <p class="mb-1">
-                    <i class="bi bi-geo-alt"></i> {{ invoice.client.address }}
-                </p>
+                <p class="mb-1">{{ invoice.client.address }}</p>
                 {% endif %}
                 {% if invoice.client.tax_id %}
-                <p class="mb-1">
-                    <i class="bi bi-card-text"></i> Tax ID: {{ invoice.client.tax_id }}
-                </p>
+                <p class="mb-1">Tax ID: {{ invoice.client.tax_id }}</p>
                 {% endif %}
             </div>
-        </div>
+        </section>
 
-        <!-- Line Items -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Line Items</h5>
+        <section class="ledger">
+            <div class="ledger-head">
+                <h2>Line Items</h2>
             </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Description</th>
-                                <th class="text-end">Quantity</th>
-                                <th class="text-end">Unit Price</th>
-                                <th class="text-end">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in invoice.line_items %}
-                            <tr>
-                                <td>{{ item.description }}</td>
-                                <td class="text-end">{{ '{:.2f}'.format(item.quantity) }}</td>
-                                <td class="text-end">{{ invoice.currency }} {{ '{:,.2f}'.format(item.unit_price) }}</td>
-                                <td class="text-end">{{ invoice.currency }} {{ '{:,.2f}'.format(item.total) }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
-                                <td class="text-end">{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.subtotal) }}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="3" class="text-end"><strong>Tax:</strong></td>
-                                <td class="text-end">{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.tax_amount) }}</td>
-                            </tr>
-                            <tr class="table-primary">
-                                <td colspan="3" class="text-end"><strong>Total:</strong></td>
-                                <td class="text-end"><strong>{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}</strong></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+            <div class="table-responsive">
+                <table class="table ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Quantity</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in invoice.line_items %}
+                        <tr>
+                            <td>{{ item.description }}</td>
+                            <td class="text-end num">{{ '{:.2f}'.format(item.quantity) }}</td>
+                            <td class="text-end num">{{ invoice.currency }} {{ '{:,.2f}'.format(item.unit_price) }}</td>
+                            <td class="text-end num">{{ invoice.currency }} {{ '{:,.2f}'.format(item.total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                            <td class="text-end num">{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.subtotal) }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Tax:</strong></td>
+                            <td class="text-end num">{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.tax_amount) }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td class="text-end num"><strong>{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
-        </div>
+        </section>
 
-        <!-- Notes -->
         {% if invoice.notes %}
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Notes</h5>
+        <section class="ledger">
+            <div class="ledger-head">
+                <h2>Notes</h2>
             </div>
-            <div class="card-body">
-                <p class="mb-0">{{ invoice.notes }}</p>
-            </div>
-        </div>
+            <p class="mt-3 mb-0">{{ invoice.notes }}</p>
+        </section>
         {% endif %}
     </div>
 
-    <!-- Sidebar -->
     <div class="col-md-4">
-        <!-- Quick Actions -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Quick Actions</h5>
+        <section class="side-note mt-4">
+            <h2>Quick Actions</h2>
+            <div class="actions mt-3">
+                <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}" class="btn btn-success">Download PDF</a>
+                <button type="button" class="btn btn-solid" data-bs-toggle="modal" data-bs-target="#sendEmailModal">Send Email</button>
+                <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}" class="btn btn-line">Edit Invoice</a>
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete Invoice</button>
             </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    <a href="{{ url_for('invoices.download_pdf', invoice_id=invoice.id) }}" 
-                       class="btn btn-success">
-                        <i class="bi bi-download"></i> Download PDF
-                    </a>
-                    <button type="button" 
-                            class="btn btn-primary"
-                            data-bs-toggle="modal" 
-                            data-bs-target="#sendEmailModal">
-                        <i class="bi bi-envelope"></i> Send Email
-                    </button>
-                    <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}" 
-                       class="btn btn-outline-secondary">
-                        <i class="bi bi-pencil"></i> Edit Invoice
-                    </a>
-                    <button type="button" 
-                            class="btn btn-outline-danger"
-                            data-bs-toggle="modal" 
-                            data-bs-target="#deleteModal">
-                        <i class="bi bi-trash"></i> Delete Invoice
-                    </button>
-                </div>
-            </div>
-        </div>
+        </section>
 
-        <!-- Payment Information -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Payment Information</h5>
+        <section class="ledger">
+            <div class="ledger-head">
+                <h2>Payment Information</h2>
             </div>
-            <div class="card-body">
-                <p class="mb-2"><strong>Total Amount:</strong></p>
-                <p class="fs-4 text-primary mb-3">
-                    {{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}
-                </p>
-                
-                <p class="mb-2"><strong>Total Paid:</strong></p>
-                <p class="fs-5 text-success mb-3">
-                    {{ invoice.currency }} {{ '{:,.2f}'.format(total_paid) }}
-                </p>
-                
-                <p class="mb-2"><strong>Remaining Balance:</strong></p>
-                <p class="fs-5 {% if remaining_balance > 0 %}text-danger{% else %}text-success{% endif %} mb-3">
-                    {{ invoice.currency }} {{ '{:,.2f}'.format(remaining_balance) }}
-                </p>
-                
-                <p class="mb-2"><strong>Status:</strong></p>
-                <p class="mb-3">
-                    {% if invoice.status.name == 'PAID' %}
-                    <span class="badge bg-success">{{ invoice.status.value }}</span>
-                    {% elif invoice.status.name == 'OVERDUE' %}
-                    <span class="badge bg-danger">{{ invoice.status.value }}</span>
-                    {% elif invoice.status.name == 'PARTIALLY_PAID' %}
-                    <span class="badge bg-warning">{{ invoice.status.value }}</span>
-                    {% else %}
-                    <span class="badge bg-secondary">{{ invoice.status.value }}</span>
-                    {% endif %}
-                </p>
-
-                {% if invoice.status.name != 'PAID' %}
-                <a href="{{ url_for('payments.record_payment', invoice_id=invoice.id) }}" class="btn btn-sm btn-outline-primary w-100">
-                    <i class="bi bi-cash-coin"></i> Record Payment
-                </a>
+            <p class="stat-label mt-3">Total Amount</p>
+            <p class="stat-value">{{ invoice.currency }} {{ '{:,.2f}'.format(invoice.total_amount) }}</p>
+            <p class="stat-label">Total Paid</p>
+            <p class="stat-value is-paid">{{ invoice.currency }} {{ '{:,.2f}'.format(total_paid) }}</p>
+            <p class="stat-label">Remaining Balance</p>
+            <p class="stat-value {% if remaining_balance > 0 %}is-due{% else %}is-paid{% endif %}">
+                {{ invoice.currency }} {{ '{:,.2f}'.format(remaining_balance) }}
+            </p>
+            <p class="stat-label">Status</p>
+            <p>
+                {% if invoice.status.name == 'PAID' %}
+                <span class="stamp">{{ invoice.status.value }}</span>
+                {% elif invoice.status.name == 'OVERDUE' %}
+                <span class="status status-overdue">{{ invoice.status.value }}</span>
+                {% else %}
+                <span class="status">{{ invoice.status.value }}</span>
                 {% endif %}
-                
-                <a href="{{ url_for('payments.payment_history', invoice_id=invoice.id) }}" class="btn btn-sm btn-outline-secondary w-100 mt-2">
-                    <i class="bi bi-clock-history"></i> Payment History
-                </a>
-            </div>
-        </div>
+            </p>
+            {% if invoice.status.name != 'PAID' %}
+            <a href="{{ url_for('payments.record_payment', invoice_id=invoice.id) }}" class="btn btn-line">Record Payment</a>
+            {% endif %}
+            <a href="{{ url_for('payments.payment_history', invoice_id=invoice.id) }}" class="btn btn-ghost">Payment History</a>
+        </section>
 
-        <!-- Email Delivery History -->
         {% if invoice.email_deliveries %}
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Email History</h5>
+        <section class="ledger">
+            <div class="ledger-head">
+                <h2>Email History</h2>
             </div>
-            <div class="card-body">
-                <div class="list-group list-group-flush">
-                    {% for delivery in invoice.email_deliveries %}
-                    <div class="list-group-item px-0">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <p class="mb-1 small">
-                                    <strong>{{ delivery.email_type.value }}</strong>
-                                </p>
-                                <p class="mb-1 small text-muted">
-                                    To: {{ delivery.recipient_email }}
-                                </p>
-                                {% if delivery.sent_at %}
-                                <p class="mb-0 small text-muted">
-                                    {{ delivery.sent_at.strftime('%Y-%m-%d %H:%M') }}
-                                </p>
-                                {% endif %}
-                            </div>
-                            <div>
-                                {% if delivery.is_successful %}
-                                <span class="badge bg-success">Sent</span>
-                                {% else %}
-                                <span class="badge bg-danger">Failed</span>
-                                {% endif %}
-                            </div>
+            <div class="list-group list-group-flush">
+                {% for delivery in invoice.email_deliveries %}
+                <div class="list-group-item px-0">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="mb-1"><strong>{{ delivery.email_type.value }}</strong></p>
+                            <p class="mb-1 small text-muted">To: {{ delivery.recipient_email }}</p>
+                            {% if delivery.sent_at %}
+                            <p class="mb-0 small text-muted">{{ delivery.sent_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if delivery.is_successful %}
+                            <span class="status">Sent</span>
+                            {% else %}
+                            <span class="status status-overdue">Failed</span>
+                            {% endif %}
                         </div>
                     </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}
             </div>
-        </div>
+        </section>
         {% endif %}
     </div>
 </div>
 
-<!-- Send Email Modal -->
 <div class="modal fade" id="sendEmailModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Send Invoice Email</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h2 class="modal-title h5">Send Invoice Email</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <p>Send invoice <strong>{{ invoice.invoice_number }}</strong> to:</p>
-                <p class="text-primary"><strong>{{ invoice.client.email }}</strong></p>
-                <p class="text-muted small">
-                    <i class="bi bi-info-circle"></i> 
-                    The invoice PDF will be attached to the email.
-                </p>
+                <p><strong>{{ invoice.client.email }}</strong></p>
+                <p class="text-muted small">The invoice PDF will be attached to the email.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
                 <form method="POST" action="{{ url_for('invoices.send_email', invoice_id=invoice.id) }}" style="display: inline;">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-envelope"></i> Send Email
-                    </button>
+                    <button type="submit" class="btn btn-solid">Send Email</button>
                 </form>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Confirm Delete</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h2 class="modal-title h5">Confirm Delete</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <p>Are you sure you want to delete invoice <strong>{{ invoice.invoice_number }}</strong>?</p>
-                <p class="text-muted small">
-                    <i class="bi bi-exclamation-triangle"></i> 
-                    This action cannot be undone. The invoice and its PDF will be permanently deleted.
-                </p>
+                <p class="text-muted small">This action cannot be undone. The invoice and its PDF will be permanently deleted.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
                 <form method="POST" action="{{ url_for('invoices.delete_invoice', invoice_id=invoice.id) }}" style="display: inline;">
                     <button type="submit" class="btn btn-danger">Delete</button>
                 </form>

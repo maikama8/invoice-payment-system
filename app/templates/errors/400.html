@@ -3,21 +3,11 @@
 {% block title %}Bad Request - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 text-center">
-        <div class="error-template">
-            <h1 class="display-1 text-warning">400</h1>
-            <h2>Bad Request</h2>
-            <p class="lead">The request could not be understood or was missing required parameters.</p>
-            <div class="error-actions mt-4">
-                <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-house"></i> Go to Home
-                </a>
-                <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
-                    <i class="bi bi-arrow-left"></i> Go Back
-                </a>
-            </div>
-        </div>
-    </div>
+<p class="error-mark" aria-hidden="true">400</p>
+<h1>Bad Request</h1>
+<p class="deck">The request could not be understood or was missing required parameters.</p>
+<div class="actions mt-4">
+    <a href="{{ url_for('main.index') }}" class="btn btn-solid">Go to Home</a>
+    <a href="javascript:history.back()" class="btn btn-line">Go Back</a>
 </div>
 {% endblock %}

@@ -3,60 +3,33 @@
 {% block title %}Home - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="jumbotron bg-light p-5 rounded">
-            <h1 class="display-4">Welcome to Invoice Payment System</h1>
-            <p class="lead">Manage your invoices, clients, and payments all in one place.</p>
-            <hr class="my-4">
-            <p>Get started by exploring the features available in the navigation menu.</p>
-            <div class="d-flex gap-2">
-                <a class="btn btn-primary btn-lg" href="#" role="button">
-                    <i class="bi bi-speedometer2"></i> View Dashboard
-                </a>
-                <a class="btn btn-outline-primary btn-lg" href="#" role="button">
-                    <i class="bi bi-file-earmark-text"></i> Create Invoice
-                </a>
-            </div>
-        </div>
+<header class="page-head">
+    <div>
+        <p class="eyebrow">Collections file</p>
+        <h1>Welcome to Invoice Payment System</h1>
+        <p class="deck">Invoices, clients, and payments on one ruled desk. Open a ledger, raise a bill, or mark what has been received.</p>
     </div>
-</div>
+    <div class="actions">
+        <a class="btn btn-line" href="{{ url_for('invoices.create_invoice') }}">Create Invoice</a>
+        <a class="btn btn-solid" href="{{ url_for('main.dashboard') }}">View Dashboard</a>
+    </div>
+</header>
 
-<div class="row mt-4">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">
-                    <i class="bi bi-file-earmark-text text-primary"></i> Invoices
-                </h5>
-                <p class="card-text">Create, manage, and track your invoices with ease.</p>
-                <a href="#" class="btn btn-sm btn-outline-primary">Manage Invoices</a>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">
-                    <i class="bi bi-people text-success"></i> Clients
-                </h5>
-                <p class="card-text">Maintain your client database and contact information.</p>
-                <a href="#" class="btn btn-sm btn-outline-success">Manage Clients</a>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">
-                    <i class="bi bi-cash-coin text-warning"></i> Payments
-                </h5>
-                <p class="card-text">Record and track payments for your invoices.</p>
-                <a href="#" class="btn btn-sm btn-outline-warning">View Payments</a>
-            </div>
-        </div>
-    </div>
+<div class="home-grid">
+    <section class="home-col">
+        <h2>Invoices</h2>
+        <p>Create, manage, and track invoices with due dates and balances in the ledger.</p>
+        <a class="btn btn-line btn-sm" href="{{ url_for('invoices.list_invoices') }}">Manage Invoices</a>
+    </section>
+    <section class="home-col">
+        <h2>Clients</h2>
+        <p>Keep the client file: names, mail, and the address each invoice is billed to.</p>
+        <a class="btn btn-line btn-sm" href="{{ url_for('clients.list_clients') }}">Manage Clients</a>
+    </section>
+    <section class="home-col">
+        <h2>Payments</h2>
+        <p>Record receipts against an open invoice and watch the balance and stamp change.</p>
+        <a class="btn btn-line btn-sm" href="{{ url_for('invoices.list_invoices') }}">View Payments</a>
+    </section>
 </div>
 {% endblock %}

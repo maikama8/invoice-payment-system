@@ -2,287 +2,174 @@
 
 {% block title %}Dashboard - Invoice Payment System{% endblock %}
 
-{% block extra_css %}
-<style>
-    .stat-card {
-        border-left: 4px solid;
-        transition: transform 0.2s;
-    }
-    .stat-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    }
-    .stat-card.revenue {
-        border-left-color: #28a745;
-    }
-    .stat-card.outstanding {
-        border-left-color: #ffc107;
-    }
-    .stat-card.invoices {
-        border-left-color: #007bff;
-    }
-    .stat-value {
-        font-size: 2rem;
-        font-weight: bold;
-        margin: 0;
-    }
-    .stat-label {
-        color: #6c757d;
-        font-size: 0.9rem;
-        text-transform: uppercase;
-    }
-    .chart-container {
-        position: relative;
-        height: 300px;
-    }
-    .status-badge {
-        display: inline-block;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.25rem;
-        font-size: 0.875rem;
-        font-weight: 500;
-    }
-    .status-paid {
-        background-color: #d4edda;
-        color: #155724;
-    }
-    .status-unpaid {
-        background-color: #f8d7da;
-        color: #721c24;
-    }
-    .status-partially-paid {
-        background-color: #fff3cd;
-        color: #856404;
-    }
-    .status-overdue {
-        background-color: #f5c6cb;
-        color: #721c24;
-    }
-</style>
-{% endblock %}
+{% block extra_css %}{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12 col-md-8 mb-2 mb-md-0">
-        <h1 class="mb-0">
-            <i class="bi bi-speedometer2"></i> Dashboard
-        </h1>
-        <p class="text-muted">Business metrics and statistics</p>
+<header class="page-head">
+    <div>
+        <p class="eyebrow">Collections blotter</p>
+        <h1>Dashboard</h1>
+        <p class="deck">Business metrics and statistics from {{ start_date.strftime('%B %d, %Y') }} to {{ end_date.strftime('%B %d, %Y') }}.</p>
     </div>
-    <div class="col-12 col-md-4 text-md-end">
-        <button class="btn btn-outline-primary w-100 w-md-auto" data-bs-toggle="modal" data-bs-target="#dateRangeModal">
-            <i class="bi bi-calendar-range"></i> Date Range
-        </button>
+    <div class="actions">
+        <button class="btn btn-line" type="button" data-bs-toggle="modal" data-bs-target="#dateRangeModal">Date Range</button>
     </div>
-</div>
+</header>
 
-<!-- Date Range Display -->
-<div class="alert alert-info mb-4">
-    <i class="bi bi-info-circle"></i>
-    Showing data from <strong>{{ start_date.strftime('%B %d, %Y') }}</strong> to <strong>{{ end_date.strftime('%B %d, %Y') }}</strong>
-</div>
+<section class="strip" aria-label="Collection summary">
+    <div class="stat">
+        <p class="stat-label">Total Revenue</p>
+        <p class="stat-value is-paid">₦{{ "{:,.2f}".format(stats.total_revenue) }}</p>
+        <p class="stat-sub">From paid invoices</p>
+    </div>
+    <div class="stat">
+        <p class="stat-label">Outstanding Payments</p>
+        <p class="stat-value is-due">₦{{ "{:,.2f}".format(stats.outstanding_payments) }}</p>
+        <p class="stat-sub">Unpaid + Partially Paid + Overdue</p>
+    </div>
+    <div class="stat">
+        <p class="stat-label">Total Invoices</p>
+        <p class="stat-value">{{ stats.invoice_count }}</p>
+        <p class="stat-sub">In selected period</p>
+    </div>
+</section>
 
-<!-- Key Metrics Cards -->
-<div class="row mb-4">
-    <div class="col-md-4 mb-3">
-        <div class="card stat-card revenue h-100">
-            <div class="card-body">
-                <p class="stat-label">Total Revenue</p>
-                <p class="stat-value text-success">₦{{ "{:,.2f}".format(stats.total_revenue) }}</p>
-                <small class="text-muted">From paid invoices</small>
+<section class="ledger">
+    <div class="ledger-head">
+        <div>
+            <h2>Payment Status Breakdown</h2>
+            <p class="ledger-note">Counts and amounts for the dates on this sheet.</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h2 class="mt-3">Status Details</h2>
+            <div class="table-responsive">
+                <table class="table ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th class="text-end">Count</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="stamp">Paid</span></td>
+                            <td class="text-end num">{{ stats.paid_count }}</td>
+                            <td class="text-end num">₦{{ "{:,.2f}".format(stats.paid_amount) }}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status">Unpaid</span></td>
+                            <td class="text-end num">{{ stats.unpaid_count }}</td>
+                            <td class="text-end num">₦{{ "{:,.2f}".format(stats.unpaid_amount) }}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status">Partially Paid</span></td>
+                            <td class="text-end num">{{ stats.partially_paid_count }}</td>
+                            <td class="text-end num">₦{{ "{:,.2f}".format(stats.partially_paid_amount) }}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status status-overdue">Overdue</span></td>
+                            <td class="text-end num">{{ stats.overdue_count }}</td>
+                            <td class="text-end num">₦{{ "{:,.2f}".format(stats.overdue_amount) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
-    <div class="col-md-4 mb-3">
-        <div class="card stat-card outstanding h-100">
-            <div class="card-body">
-                <p class="stat-label">Outstanding Payments</p>
-                <p class="stat-value text-warning">₦{{ "{:,.2f}".format(stats.outstanding_payments) }}</p>
-                <small class="text-muted">Unpaid + Partially Paid + Overdue</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card stat-card invoices h-100">
-            <div class="card-body">
-                <p class="stat-label">Total Invoices</p>
-                <p class="stat-value text-primary">{{ stats.invoice_count }}</p>
-                <small class="text-muted">In selected period</small>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
 
-<!-- Payment Status Breakdown -->
-<div class="row mb-4">
-    <div class="col-lg-6 mb-3">
-        <div class="card h-100">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-pie-chart"></i> Payment Status Breakdown
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="chart-container">
-                    <canvas id="statusChart"></canvas>
-                </div>
-            </div>
-        </div>
+<section class="chart-panel">
+    <h2>Monthly Revenue Trend (Last 12 Months)</h2>
+    <div class="chart-container chart-tall">
+        <canvas id="revenueChart"></canvas>
     </div>
-    
-    <div class="col-lg-6 mb-3">
-        <div class="card h-100">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-list-check"></i> Status Details
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Status</th>
-                                <th class="text-end">Count</th>
-                                <th class="text-end">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><span class="status-badge status-paid">Paid</span></td>
-                                <td class="text-end">{{ stats.paid_count }}</td>
-                                <td class="text-end">₦{{ "{:,.2f}".format(stats.paid_amount) }}</td>
-                            </tr>
-                            <tr>
-                                <td><span class="status-badge status-unpaid">Unpaid</span></td>
-                                <td class="text-end">{{ stats.unpaid_count }}</td>
-                                <td class="text-end">₦{{ "{:,.2f}".format(stats.unpaid_amount) }}</td>
-                            </tr>
-                            <tr>
-                                <td><span class="status-badge status-partially-paid">Partially Paid</span></td>
-                                <td class="text-end">{{ stats.partially_paid_count }}</td>
-                                <td class="text-end">₦{{ "{:,.2f}".format(stats.partially_paid_amount) }}</td>
-                            </tr>
-                            <tr>
-                                <td><span class="status-badge status-overdue">Overdue</span></td>
-                                <td class="text-end">{{ stats.overdue_count }}</td>
-                                <td class="text-end">₦{{ "{:,.2f}".format(stats.overdue_amount) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
 
-<!-- Monthly Revenue Trend -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-graph-up"></i> Monthly Revenue Trend (Last 12 Months)
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="chart-container" style="height: 400px;">
-                    <canvas id="revenueChart"></canvas>
-                </div>
-            </div>
+<section class="ledger">
+    <div class="ledger-head">
+        <div>
+            <h2>Top Clients by Revenue</h2>
+            <p class="ledger-note">Ranked from receipts already marked paid.</p>
         </div>
     </div>
-</div>
-
-<!-- Top Clients -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-trophy"></i> Top Clients by Revenue
-                </h5>
-            </div>
-            <div class="card-body">
-                {% if top_clients %}
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Rank</th>
-                                <th>Client Name</th>
-                                <th>Email</th>
-                                <th class="text-end">Invoices</th>
-                                <th class="text-end">Total Revenue</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for client in top_clients %}
-                            <tr>
-                                <td>
-                                    {% if loop.index <= 3 %}
-                                        <i class="bi bi-trophy-fill text-warning"></i>
-                                    {% endif %}
-                                    {{ loop.index }}
-                                </td>
-                                <td>
-                                    <a href="{{ url_for('clients.edit_client', client_id=client.client_id) }}">
-                                        {{ client.client_name }}
-                                    </a>
-                                </td>
-                                <td>{{ client.client_email }}</td>
-                                <td class="text-end">{{ client.invoice_count }}</td>
-                                <td class="text-end">
-                                    <strong>₦{{ "{:,.2f}".format(client.total_revenue) }}</strong>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <div class="text-center text-muted py-4">
-                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                    <p class="mt-2">No client data available</p>
-                </div>
-                {% endif %}
-            </div>
-        </div>
+    {% if top_clients %}
+    <div class="table-responsive">
+        <table class="table ledger-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Client Name</th>
+                    <th>Email</th>
+                    <th class="text-end">Invoices</th>
+                    <th class="text-end">Total Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in top_clients %}
+                <tr>
+                    <td class="num">{{ loop.index }}</td>
+                    <td class="cell-client">
+                        <a href="{{ url_for('clients.edit_client', client_id=client.client_id) }}">
+                            {{ client.client_name }}
+                        </a>
+                    </td>
+                    <td>{{ client.client_email }}</td>
+                    <td class="text-end num">{{ client.invoice_count }}</td>
+                    <td class="text-end num">
+                        <strong>₦{{ "{:,.2f}".format(client.total_revenue) }}</strong>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-</div>
+    {% else %}
+    <div class="empty">
+        <p class="empty-title">No client data available</p>
+        <p>Paid invoices in this range will fill the ranking.</p>
+    </div>
+    {% endif %}
+</section>
 
-<!-- Date Range Modal -->
 <div class="modal fade" id="dateRangeModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Select Date Range</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h2 class="modal-title h5">Select Date Range</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="get" action="{{ url_for('main.dashboard') }}">
                 <div class="modal-body">
-                    <div class="mb-3">
+                    <div class="mb-3 field">
                         <label for="start_date" class="form-label">Start Date</label>
-                        <input type="date" class="form-control" id="start_date" name="start_date" 
+                        <input type="date" class="form-control" id="start_date" name="start_date"
                                value="{{ start_date.isoformat() }}" required>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-3 field">
                         <label for="end_date" class="form-label">End Date</label>
-                        <input type="date" class="form-control" id="end_date" name="end_date" 
+                        <input type="date" class="form-control" id="end_date" name="end_date"
                                value="{{ end_date.isoformat() }}" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Quick Select</label>
-                        <div class="d-grid gap-2 d-sm-flex">
-                            <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" onclick="setDateRange(7)">Last 7 Days</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" onclick="setDateRange(30)">Last 30 Days</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" onclick="setDateRange(90)">Last 90 Days</button>
+                        <p class="form-label">Quick Select</p>
+                        <div class="actions">
+                            <button type="button" class="btn btn-line btn-sm" onclick="setDateRange(7)">Last 7 Days</button>
+                            <button type="button" class="btn btn-line btn-sm" onclick="setDateRange(30)">Last 30 Days</button>
+                            <button type="button" class="btn btn-line btn-sm" onclick="setDateRange(90)">Last 90 Days</button>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Apply</button>
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-solid">Apply</button>
                 </div>
             </form>
         </div>
@@ -293,17 +180,22 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    // Date range quick select function
     function setDateRange(days) {
         const endDate = new Date();
         const startDate = new Date();
         startDate.setDate(startDate.getDate() - days);
-        
+
         document.getElementById('end_date').value = endDate.toISOString().split('T')[0];
         document.getElementById('start_date').value = startDate.toISOString().split('T')[0];
     }
-    
-    // Payment Status Pie Chart
+
+    const ink = '#1b2a45';
+    const ink2 = '#43516a';
+    const stamp = '#22654a';
+    const danger = '#8c3524';
+    const tan = '#c2a473';
+    const sheet = '#e3d0a4';
+
     const statusCtx = document.getElementById('statusChart').getContext('2d');
     const statusChart = new Chart(statusCtx, {
         type: 'doughnut',
@@ -316,14 +208,9 @@
                     {{ stats.partially_paid_count }},
                     {{ stats.overdue_count }}
                 ],
-                backgroundColor: [
-                    '#28a745',
-                    '#dc3545',
-                    '#ffc107',
-                    '#fd7e14'
-                ],
+                backgroundColor: [stamp, ink2, tan, danger],
                 borderWidth: 2,
-                borderColor: '#fff'
+                borderColor: sheet
             }]
         },
         options: {
@@ -331,7 +218,11 @@
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'bottom'
+                    position: 'bottom',
+                    labels: {
+                        color: ink,
+                        font: { family: '"IBM Plex Sans", sans-serif' }
+                    }
                 },
                 tooltip: {
                     callbacks: {
@@ -347,29 +238,29 @@
             }
         }
     });
-    
-    // Monthly Revenue Trend Line Chart
+
     const revenueCtx = document.getElementById('revenueChart').getContext('2d');
     const revenueData = {{ revenue_trend | tojson }};
-    
+
     const revenueChart = new Chart(revenueCtx, {
         type: 'line',
         data: {
             labels: revenueData.map(item => {
-                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                 return monthNames[item.month - 1] + ' ' + item.year;
             }),
             datasets: [{
                 label: 'Revenue (₦)',
                 data: revenueData.map(item => item.revenue),
-                borderColor: '#007bff',
-                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderColor: ink,
+                backgroundColor: 'rgba(27, 42, 69, 0.08)',
                 borderWidth: 2,
                 fill: true,
-                tension: 0.4,
+                tension: 0.25,
                 pointRadius: 4,
-                pointHoverRadius: 6
+                pointHoverRadius: 6,
+                pointBackgroundColor: ink
             }]
         },
         options: {
@@ -392,13 +283,20 @@
                 }
             },
             scales: {
+                x: {
+                    ticks: { color: ink2, font: { family: '"IBM Plex Mono", monospace', size: 11 } },
+                    grid: { color: 'rgba(27, 42, 69, 0.12)' }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
+                        color: ink2,
+                        font: { family: '"IBM Plex Mono", monospace', size: 11 },
                         callback: function(value) {
                             return '₦' + value.toLocaleString('en-NG');
                         }
-                    }
+                    },
+                    grid: { color: 'rgba(27, 42, 69, 0.12)' }
                 }
             }
         }

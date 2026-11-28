@@ -3,12 +3,10 @@
 {% block title %}{{ 'Edit' if schedule else 'New' }} Recurring Schedule - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-md-12">
-        <h1>
-            <i class="bi bi-arrow-repeat"></i>
-            {{ 'Edit Recurring Schedule' if schedule else 'New Recurring Schedule' }}
-        </h1>
+<header class="page-head">
+    <div>
+        <p class="eyebrow">Standing order</p>
+        <h1>{{ 'Edit Recurring Schedule' if schedule else 'New Recurring Schedule' }}</h1>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
@@ -20,257 +18,228 @@
             </ol>
         </nav>
     </div>
-</div>
+</header>
 
 <div class="row">
     <div class="col-md-9">
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" id="scheduleForm" novalidate>
-                    {% if not schedule %}
-                    <!-- Client Selection (only for new schedules) -->
-                    <div class="mb-3">
-                        <label for="client_id" class="form-label">
-                            Client <span class="text-danger">*</span>
-                        </label>
-                        <select class="form-select" id="client_id" name="client_id" required>
-                            <option value="">Select a client...</option>
-                            {% for client in clients %}
-                            <option value="{{ client.id }}" 
-                                    {% if form_data and form_data.get('client_id')|int == client.id %}selected{% endif %}>
-                                {{ client.name }} ({{ client.email }})
-                            </option>
-                            {% endfor %}
-                        </select>
-                        <div class="form-text">
-                            Select the client for recurring invoices. 
-                            <a href="{{ url_for('clients.create_client') }}" target="_blank">Create new client</a>
-                        </div>
-                    </div>
-                    {% else %}
-                    <!-- Display client info for edit -->
-                    <div class="mb-3">
-                        <label class="form-label">Client</label>
-                        <div class="form-control-plaintext">
-                            <strong>{{ schedule.client.name }}</strong> ({{ schedule.client.email }})
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <div class="row">
-                        {% if not schedule %}
-                        <!-- Frequency (only for new schedules) -->
-                        <div class="col-md-4 mb-3">
-                            <label for="frequency" class="form-label">
-                                Frequency <span class="text-danger">*</span>
-                            </label>
-                            <select class="form-select" id="frequency" name="frequency" required>
-                                <option value="">Select frequency...</option>
-                                {% for freq in frequencies %}
-                                <option value="{{ freq.value }}" 
-                                        {% if form_data and form_data.get('frequency') == freq.value %}selected{% endif %}>
-                                    {{ freq.value.capitalize() }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                            <div class="form-text">How often to generate invoices</div>
-                        </div>
-
-                        <!-- Start Date (only for new schedules) -->
-                        <div class="col-md-4 mb-3">
-                            <label for="start_date" class="form-label">
-                                Start Date <span class="text-danger">*</span>
-                            </label>
-                            <input type="date" 
-                                   class="form-control" 
-                                   id="start_date" 
-                                   name="start_date" 
-                                   value="{{ (form_data.start_date if form_data else '') }}"
-                                   required>
-                            <div class="form-text">When to start generating invoices</div>
-                        </div>
-                        {% else %}
-                        <!-- Display frequency and start date for edit -->
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label">Frequency</label>
-                            <div class="form-control-plaintext">
-                                <span class="badge bg-info">{{ schedule.frequency.value.capitalize() }}</span>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label">Start Date</label>
-                            <div class="form-control-plaintext">
-                                {{ schedule.start_date.strftime('%Y-%m-%d') }}
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        <!-- End Date (optional) -->
-                        <div class="col-md-4 mb-3">
-                            <label for="end_date" class="form-label">End Date (Optional)</label>
-                            <input type="date" 
-                                   class="form-control" 
-                                   id="end_date" 
-                                   name="end_date" 
-                                   value="{{ (form_data.end_date if form_data else schedule.end_date.strftime('%Y-%m-%d') if schedule and schedule.end_date else '') }}">
-                            <div class="form-text">Leave empty for no end date</div>
-                        </div>
-                    </div>
-
-                    <!-- Max Occurrences -->
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label for="max_occurrences" class="form-label">Max Occurrences (Optional)</label>
-                            <input type="number" 
-                                   class="form-control" 
-                                   id="max_occurrences" 
-                                   name="max_occurrences" 
-                                   value="{{ (form_data.max_occurrences if form_data else schedule.max_occurrences if schedule else '') }}"
-                                   min="1"
-                                   step="1">
-                            <div class="form-text">Maximum number of invoices to generate</div>
-                        </div>
-                        {% if schedule %}
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label">Current Occurrences</label>
-                            <div class="form-control-plaintext">
-                                {{ schedule.current_occurrences }}
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label">Next Invoice Date</label>
-                            <div class="form-control-plaintext">
-                                {% if schedule.is_active %}
-                                    {{ schedule.next_execution_date.strftime('%Y-%m-%d') }}
-                                {% else %}
-                                    <span class="text-muted">Paused</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endif %}
-                    </div>
-
-                    {% if not schedule %}
-                    <!-- Line Items (only for new schedules) -->
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Line Items <span class="text-danger">*</span>
-                        </label>
-                        <div class="form-text mb-2">
-                            These line items will be used as a template for all generated invoices.
-                        </div>
-                        <div id="lineItemsContainer">
-                            <!-- Line items will be added here -->
-                        </div>
-                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addLineItem()">
-                            <i class="bi bi-plus-circle"></i> Add Line Item
-                        </button>
-                    </div>
-                    {% else %}
-                    <!-- Display line items for edit (read-only) -->
-                    <div class="mb-3">
-                        <label class="form-label">Line Items Template</label>
-                        <div class="alert alert-info small">
-                            <i class="bi bi-info-circle"></i> 
-                            Line items cannot be edited. To change line items, create a new schedule.
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th>Description</th>
-                                        <th>Quantity</th>
-                                        <th>Unit Price</th>
-                                        <th>Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in schedule.line_items %}
-                                    <tr>
-                                        <td>{{ item.description }}</td>
-                                        <td>{{ item.quantity }}</td>
-                                        <td>{{ item.unit_price }}</td>
-                                        <td>{{ (item.quantity * item.unit_price)|round(2) }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <!-- Notes -->
-                    <div class="mb-3">
-                        <label for="notes" class="form-label">Notes</label>
-                        <textarea class="form-control" 
-                                  id="notes" 
-                                  name="notes" 
-                                  rows="3"
-                                  maxlength="1000">{{ (form_data.notes if form_data else schedule.notes if schedule else '') }}</textarea>
-                        <div class="form-text">Optional notes about this recurring schedule</div>
-                    </div>
-
-                    <!-- Form Actions -->
-                    <div class="d-flex justify-content-between align-items-center mt-4">
-                        <a href="{{ url_for('recurring.list_schedules') }}" class="btn btn-secondary">
-                            <i class="bi bi-x-circle"></i> Cancel
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle"></i>
-                            {{ 'Update Schedule' if schedule else 'Create Schedule' }}
-                        </button>
-                    </div>
-                </form>
+        <form method="POST" id="scheduleForm" novalidate>
+            {% if not schedule %}
+            <div class="mb-3 field">
+                <label for="client_id" class="form-label">
+                    Client <span class="req">*</span>
+                </label>
+                <select class="form-select" id="client_id" name="client_id" required>
+                    <option value="">Select a client...</option>
+                    {% for client in clients %}
+                    <option value="{{ client.id }}"
+                            {% if form_data and form_data.get('client_id')|int == client.id %}selected{% endif %}>
+                        {{ client.name }} ({{ client.email }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    Select the client for recurring invoices.
+                    <a href="{{ url_for('clients.create_client') }}" target="_blank">Create new client</a>
+                </div>
             </div>
-        </div>
+            {% else %}
+            <div class="mb-3 field">
+                <label class="form-label">Client</label>
+                <div class="form-control-plaintext">
+                    <strong>{{ schedule.client.name }}</strong> ({{ schedule.client.email }})
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                {% if not schedule %}
+                <div class="col-md-4 mb-3 field">
+                    <label for="frequency" class="form-label">
+                        Frequency <span class="req">*</span>
+                    </label>
+                    <select class="form-select" id="frequency" name="frequency" required>
+                        <option value="">Select frequency...</option>
+                        {% for freq in frequencies %}
+                        <option value="{{ freq.value }}"
+                                {% if form_data and form_data.get('frequency') == freq.value %}selected{% endif %}>
+                            {{ freq.value.capitalize() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">How often to generate invoices</div>
+                </div>
+                <div class="col-md-4 mb-3 field">
+                    <label for="start_date" class="form-label">
+                        Start Date <span class="req">*</span>
+                    </label>
+                    <input type="date"
+                           class="form-control"
+                           id="start_date"
+                           name="start_date"
+                           value="{{ (form_data.start_date if form_data else '') }}"
+                           required>
+                    <div class="form-text">When to start generating invoices</div>
+                </div>
+                {% else %}
+                <div class="col-md-4 mb-3 field">
+                    <label class="form-label">Frequency</label>
+                    <div class="form-control-plaintext">
+                        <span class="status">{{ schedule.frequency.value.capitalize() }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3 field">
+                    <label class="form-label">Start Date</label>
+                    <div class="form-control-plaintext">
+                        {{ schedule.start_date.strftime('%Y-%m-%d') }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="col-md-4 mb-3 field">
+                    <label for="end_date" class="form-label">End Date (Optional)</label>
+                    <input type="date"
+                           class="form-control"
+                           id="end_date"
+                           name="end_date"
+                           value="{{ (form_data.end_date if form_data else schedule.end_date.strftime('%Y-%m-%d') if schedule and schedule.end_date else '') }}">
+                    <div class="form-text">Leave empty for no end date</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3 field">
+                    <label for="max_occurrences" class="form-label">Max Occurrences (Optional)</label>
+                    <input type="number"
+                           class="form-control"
+                           id="max_occurrences"
+                           name="max_occurrences"
+                           value="{{ (form_data.max_occurrences if form_data else schedule.max_occurrences if schedule else '') }}"
+                           min="1"
+                           step="1">
+                    <div class="form-text">Maximum number of invoices to generate</div>
+                </div>
+                {% if schedule %}
+                <div class="col-md-4 mb-3 field">
+                    <label class="form-label">Current Occurrences</label>
+                    <div class="form-control-plaintext">
+                        {{ schedule.current_occurrences }}
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3 field">
+                    <label class="form-label">Next Invoice Date</label>
+                    <div class="form-control-plaintext">
+                        {% if schedule.is_active %}
+                            {{ schedule.next_execution_date.strftime('%Y-%m-%d') }}
+                        {% else %}
+                            <span class="text-muted">Paused</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if not schedule %}
+            <div class="mb-3">
+                <label class="form-label">
+                    Line Items <span class="req">*</span>
+                </label>
+                <div class="form-text mb-2">
+                    These line items will be used as a template for all generated invoices.
+                </div>
+                <div id="lineItemsContainer"></div>
+                <button type="button" class="btn btn-line btn-sm mt-2" onclick="addLineItem()">Add Line Item</button>
+            </div>
+            {% else %}
+            <div class="mb-3">
+                <label class="form-label">Line Items Template</label>
+                <div class="alert alert-info small">
+                    Line items cannot be edited. To change line items, create a new schedule.
+                </div>
+                <div class="table-responsive">
+                    <table class="table ledger-table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in schedule.line_items %}
+                            <tr>
+                                <td>{{ item.description }}</td>
+                                <td class="num">{{ item.quantity }}</td>
+                                <td class="num">{{ item.unit_price }}</td>
+                                <td class="num">{{ (item.quantity * item.unit_price)|round(2) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mb-3 field">
+                <label for="notes" class="form-label">Notes</label>
+                <textarea class="form-control"
+                          id="notes"
+                          name="notes"
+                          rows="3"
+                          maxlength="1000">{{ (form_data.notes if form_data else schedule.notes if schedule else '') }}</textarea>
+                <div class="form-text">Optional notes about this recurring schedule</div>
+            </div>
+
+            <div class="actions mt-4">
+                <a href="{{ url_for('recurring.list_schedules') }}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-solid">
+                    {{ 'Update Schedule' if schedule else 'Create Schedule' }}
+                </button>
+            </div>
+        </form>
     </div>
 
-    <!-- Help Sidebar -->
     <div class="col-md-3">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h5 class="card-title">
-                    <i class="bi bi-info-circle"></i> Help
-                </h5>
-                <p class="card-text small">
-                    <strong>Required Fields:</strong><br>
-                    Fields marked with <span class="text-danger">*</span> are required.
-                </p>
-                {% if not schedule %}
-                <p class="card-text small">
-                    <strong>Frequency:</strong><br>
-                    Choose how often invoices should be generated automatically.
-                </p>
-                <p class="card-text small">
-                    <strong>Line Items:</strong><br>
-                    Add line items that will be used as a template for all generated invoices.
-                </p>
+        <aside class="side-note">
+            <h2>Help</h2>
+            <p class="small">
+                <strong>Required Fields:</strong><br>
+                Fields marked with <span class="req">*</span> are required.
+            </p>
+            {% if not schedule %}
+            <p class="small">
+                <strong>Frequency:</strong><br>
+                Choose how often invoices should be generated automatically.
+            </p>
+            <p class="small">
+                <strong>Line Items:</strong><br>
+                Add line items that will be used as a template for all generated invoices.
+            </p>
+            {% endif %}
+            <p class="small">
+                <strong>End Date:</strong><br>
+                Optional. The schedule will stop after this date.
+            </p>
+            <p class="small">
+                <strong>Max Occurrences:</strong><br>
+                Optional. The schedule will stop after generating this many invoices.
+            </p>
+            {% if schedule %}
+            <hr class="rule">
+            <p class="small text-muted">
+                <strong>Status:</strong><br>
+                {% if schedule.is_active %}
+                    <span class="status status-live">Active</span>
+                {% else %}
+                    <span class="status">Paused</span>
                 {% endif %}
-                <p class="card-text small">
-                    <strong>End Date:</strong><br>
-                    Optional. The schedule will stop after this date.
-                </p>
-                <p class="card-text small">
-                    <strong>Max Occurrences:</strong><br>
-                    Optional. The schedule will stop after generating this many invoices.
-                </p>
-                {% if schedule %}
-                <hr>
-                <p class="card-text small text-muted">
-                    <strong>Status:</strong><br>
-                    {% if schedule.is_active %}
-                        <span class="badge bg-success">Active</span>
-                    {% else %}
-                        <span class="badge bg-secondary">Paused</span>
-                    {% endif %}
-                </p>
-                <p class="card-text small text-muted">
-                    <strong>Created:</strong><br>
-                    {{ schedule.created_at.strftime('%Y-%m-%d %H:%M') if schedule.created_at else 'N/A' }}
-                </p>
-                {% endif %}
-            </div>
-        </div>
+            </p>
+            <p class="small text-muted">
+                <strong>Created:</strong><br>
+                {{ schedule.created_at.strftime('%Y-%m-%d %H:%M') if schedule.created_at else 'N/A' }}
+            </p>
+            {% endif %}
+        </aside>
     </div>
 </div>
 {% endblock %}
@@ -282,48 +251,46 @@ let lineItemCount = 0;
 function addLineItem() {
     const container = document.getElementById('lineItemsContainer');
     const itemDiv = document.createElement('div');
-    itemDiv.className = 'card mb-2';
+    itemDiv.className = 'line-item';
     itemDiv.id = `lineItem_${lineItemCount}`;
-    
+
     itemDiv.innerHTML = `
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-5">
-                    <label class="form-label">Description <span class="text-danger">*</span></label>
-                    <input type="text" 
-                           class="form-control" 
-                           name="item_description_${lineItemCount}" 
-                           required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Quantity <span class="text-danger">*</span></label>
-                    <input type="number" 
-                           class="form-control" 
-                           name="item_quantity_${lineItemCount}" 
-                           min="0.01"
-                           step="0.01"
-                           required>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Unit Price <span class="text-danger">*</span></label>
-                    <input type="number" 
-                           class="form-control" 
-                           name="item_unit_price_${lineItemCount}" 
-                           min="0.01"
-                           step="0.01"
-                           required>
-                </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="button" 
-                            class="btn btn-sm btn-outline-danger w-100" 
-                            onclick="removeLineItem(${lineItemCount})">
-                        <i class="bi bi-trash"></i> Remove
-                    </button>
-                </div>
+        <div class="row g-2">
+            <div class="col-md-5 field">
+                <label class="form-label">Description <span class="req">*</span></label>
+                <input type="text"
+                       class="form-control"
+                       name="item_description_${lineItemCount}"
+                       required>
+            </div>
+            <div class="col-md-2 field">
+                <label class="form-label">Quantity <span class="req">*</span></label>
+                <input type="number"
+                       class="form-control"
+                       name="item_quantity_${lineItemCount}"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </div>
+            <div class="col-md-3 field">
+                <label class="form-label">Unit Price <span class="req">*</span></label>
+                <input type="number"
+                       class="form-control"
+                       name="item_unit_price_${lineItemCount}"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="button"
+                        class="btn btn-outline-danger btn-sm w-100"
+                        onclick="removeLineItem(${lineItemCount})">
+                    Remove
+                </button>
             </div>
         </div>
     `;
-    
+
     container.appendChild(itemDiv);
     lineItemCount++;
 }
@@ -335,30 +302,27 @@ function removeLineItem(index) {
     }
 }
 
-// Add first line item on page load for new schedules
 {% if not schedule %}
 document.addEventListener('DOMContentLoaded', function() {
     addLineItem();
 });
 {% endif %}
 
-// Form validation
 (function() {
     'use strict';
-    
+
     const form = document.getElementById('scheduleForm');
-    
+
     form.addEventListener('submit', function(event) {
         if (!form.checkValidity()) {
             event.preventDefault();
             event.stopPropagation();
         }
-        
+
         form.classList.add('was-validated');
     }, false);
 })();
 
-// Set default start date to today for new schedules
 {% if not schedule %}
 document.addEventListener('DOMContentLoaded', function() {
     const startDateInput = document.getElementById('start_date');

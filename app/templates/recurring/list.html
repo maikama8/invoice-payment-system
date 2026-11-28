@@ -3,176 +3,158 @@
 {% block title %}Recurring Schedules - Invoice Payment System{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12 col-md-8 mb-2 mb-md-0">
-        <h1><i class="bi bi-arrow-repeat"></i> Recurring Schedules</h1>
+<header class="page-head">
+    <div>
+        <p class="eyebrow">Standing orders</p>
+        <h1>Recurring Schedules</h1>
+        <p class="deck">Invoices that write themselves on a set cadence. Pause a line when the work stops.</p>
     </div>
-    <div class="col-12 col-md-4 text-md-end">
-        <a href="{{ url_for('recurring.create_schedule') }}" class="btn btn-primary w-100 w-md-auto">
-            <i class="bi bi-plus-circle"></i> New Schedule
-        </a>
+    <div class="actions">
+        <a href="{{ url_for('recurring.create_schedule') }}" class="btn btn-solid">New Schedule</a>
     </div>
-</div>
+</header>
 
-<!-- Schedules List -->
 {% if schedules %}
-<div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Client</th>
-                        <th>Frequency</th>
-                        <th>Start Date</th>
-                        <th>Next Invoice</th>
-                        <th>Occurrences</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for schedule in schedules %}
-                    <tr>
-                        <td>
-                            <strong>{{ schedule.client.name }}</strong><br>
-                            <small class="text-muted">{{ schedule.client.email }}</small>
-                        </td>
-                        <td>
-                            <span class="badge bg-info">
-                                {{ schedule.frequency.value.capitalize() }}
-                            </span>
-                        </td>
-                        <td>{{ schedule.start_date.strftime('%Y-%m-%d') }}</td>
-                        <td>
+<section class="ledger">
+    <div class="table-responsive">
+        <table class="table table-hover ledger-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Frequency</th>
+                    <th>Start Date</th>
+                    <th>Next Invoice</th>
+                    <th>Occurrences</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                <tr>
+                    <td>
+                        <strong class="cell-client">{{ schedule.client.name }}</strong><br>
+                        <small class="text-muted">{{ schedule.client.email }}</small>
+                    </td>
+                    <td>
+                        <span class="status">{{ schedule.frequency.value.capitalize() }}</span>
+                    </td>
+                    <td class="cell-date">{{ schedule.start_date.strftime('%Y-%m-%d') }}</td>
+                    <td class="cell-date">
+                        {% if schedule.is_active %}
+                            {{ schedule.next_execution_date.strftime('%Y-%m-%d') }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="num">
+                        {{ schedule.current_occurrences }}
+                        {% if schedule.max_occurrences %}
+                            / {{ schedule.max_occurrences }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if schedule.is_active %}
+                            <span class="status status-live">Active</span>
+                        {% else %}
+                            <span class="status">Paused</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{{ url_for('recurring.edit_schedule', schedule_id=schedule.id) }}"
+                               class="btn btn-line"
+                               title="Edit"
+                               aria-label="Edit schedule">
+                                Edit
+                            </a>
                             {% if schedule.is_active %}
-                                {{ schedule.next_execution_date.strftime('%Y-%m-%d') }}
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {{ schedule.current_occurrences }}
-                            {% if schedule.max_occurrences %}
-                                / {{ schedule.max_occurrences }}
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if schedule.is_active %}
-                                <span class="badge bg-success">Active</span>
-                            {% else %}
-                                <span class="badge bg-secondary">Paused</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-end">
-                            <div class="btn-group btn-group-sm" role="group">
-                                <a href="{{ url_for('recurring.edit_schedule', schedule_id=schedule.id) }}" 
-                                   class="btn btn-outline-primary"
-                                   title="Edit"
-                                   aria-label="Edit schedule">
-                                    <i class="bi bi-pencil"></i><span class="d-none d-lg-inline ms-1">Edit</span>
-                                </a>
-                                {% if schedule.is_active %}
-                                <form method="POST" 
-                                      action="{{ url_for('recurring.pause_schedule', schedule_id=schedule.id) }}" 
-                                      style="display: inline;">
-                                    <button type="submit" 
-                                            class="btn btn-outline-warning"
-                                            title="Pause"
-                                            aria-label="Pause schedule">
-                                        <i class="bi bi-pause-circle"></i><span class="d-none d-lg-inline ms-1">Pause</span>
-                                    </button>
-                                </form>
-                                {% else %}
-                                <form method="POST" 
-                                      action="{{ url_for('recurring.resume_schedule', schedule_id=schedule.id) }}" 
-                                      style="display: inline;">
-                                    <button type="submit" 
-                                            class="btn btn-outline-success"
-                                            title="Resume"
-                                            aria-label="Resume schedule">
-                                        <i class="bi bi-play-circle"></i><span class="d-none d-lg-inline ms-1">Resume</span>
-                                    </button>
-                                </form>
-                                {% endif %}
-                                <button type="button" 
-                                        class="btn btn-outline-danger"
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#deleteModal{{ schedule.id }}"
-                                        title="Delete"
-                                        aria-label="Delete schedule">
-                                    <i class="bi bi-trash"></i><span class="d-none d-lg-inline ms-1">Delete</span>
+                            <form method="POST"
+                                  action="{{ url_for('recurring.pause_schedule', schedule_id=schedule.id) }}"
+                                  style="display: inline;">
+                                <button type="submit"
+                                        class="btn btn-line"
+                                        title="Pause"
+                                        aria-label="Pause schedule">
+                                    Pause
                                 </button>
+                            </form>
+                            {% else %}
+                            <form method="POST"
+                                  action="{{ url_for('recurring.resume_schedule', schedule_id=schedule.id) }}"
+                                  style="display: inline;">
+                                <button type="submit"
+                                        class="btn btn-outline-success"
+                                        title="Resume"
+                                        aria-label="Resume schedule">
+                                    Resume
+                                </button>
+                            </form>
+                            {% endif %}
+                            <button type="button"
+                                    class="btn btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal{{ schedule.id }}"
+                                    title="Delete"
+                                    aria-label="Delete schedule">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="deleteModal{{ schedule.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title h5">Confirm Delete</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
-                        </td>
-                    </tr>
-                    
-                    <!-- Delete Confirmation Modal -->
-                    <div class="modal fade" id="deleteModal{{ schedule.id }}" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Confirm Delete</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <div class="modal-body">
+                                <p>Are you sure you want to delete this recurring schedule for <strong>{{ schedule.client.name }}</strong>?</p>
+                                <p class="text-muted small">This will permanently delete the schedule. Previously generated invoices will not be affected.</p>
+                                <div class="alert alert-info small">
+                                    <strong>Schedule Details:</strong><br>
+                                    Frequency: {{ schedule.frequency.value.capitalize() }}<br>
+                                    Occurrences: {{ schedule.current_occurrences }}
+                                    {% if schedule.max_occurrences %} / {{ schedule.max_occurrences }}{% endif %}
                                 </div>
-                                <div class="modal-body">
-                                    <p>Are you sure you want to delete this recurring schedule for <strong>{{ schedule.client.name }}</strong>?</p>
-                                    <p class="text-muted small">
-                                        <i class="bi bi-info-circle"></i> 
-                                        This will permanently delete the schedule. Previously generated invoices will not be affected.
-                                    </p>
-                                    <div class="alert alert-info small">
-                                        <strong>Schedule Details:</strong><br>
-                                        Frequency: {{ schedule.frequency.value.capitalize() }}<br>
-                                        Occurrences: {{ schedule.current_occurrences }}
-                                        {% if schedule.max_occurrences %} / {{ schedule.max_occurrences }}{% endif %}
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    <form method="POST" action="{{ url_for('recurring.delete_schedule', schedule_id=schedule.id) }}" style="display: inline;">
-                                        <button type="submit" class="btn btn-danger">Delete</button>
-                                    </form>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                                <form method="POST" action="{{ url_for('recurring.delete_schedule', schedule_id=schedule.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
                             </div>
                         </div>
                     </div>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        
-        <div class="mt-3 text-muted">
-            <i class="bi bi-info-circle"></i> 
-            Showing {{ schedules|length }} recurring schedule{{ 's' if schedules|length != 1 else '' }}
-        </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-</div>
+    <p class="table-meta mt-3">
+        Showing {{ schedules|length }} recurring schedule{{ 's' if schedules|length != 1 else '' }}
+    </p>
+</section>
 {% else %}
-<div class="alert alert-info">
-    <i class="bi bi-info-circle"></i>
-    No recurring schedules found. <a href="{{ url_for('recurring.create_schedule') }}">Create your first recurring schedule</a>.
+<div class="empty">
+    <p class="empty-title">No standing orders</p>
+    <p>No recurring schedules found. <a href="{{ url_for('recurring.create_schedule') }}">Create your first recurring schedule</a>.</p>
 </div>
 {% endif %}
 
-<!-- Help Section -->
-<div class="card mt-4 bg-light">
-    <div class="card-body">
-        <h5 class="card-title">
-            <i class="bi bi-question-circle"></i> About Recurring Schedules
-        </h5>
-        <p class="card-text">
-            Recurring schedules automatically generate invoices at regular intervals. 
-            You can set up schedules with different frequencies (daily, weekly, monthly, quarterly, yearly) 
-            and optionally limit them by end date or maximum number of occurrences.
-        </p>
-        <p class="card-text">
-            <strong>Status:</strong>
-        </p>
-        <ul>
-            <li><span class="badge bg-success">Active</span> - Schedule is running and will generate invoices automatically</li>
-            <li><span class="badge bg-secondary">Paused</span> - Schedule is temporarily stopped and won't generate invoices</li>
-        </ul>
-    </div>
-</div>
+<aside class="side-note mt-4">
+    <h2>About Recurring Schedules</h2>
+    <p>
+        Recurring schedules automatically generate invoices at regular intervals.
+        You can set up schedules with different frequencies (daily, weekly, monthly, quarterly, yearly)
+        and optionally limit them by end date or maximum number of occurrences.
+    </p>
+    <p><strong>Status:</strong></p>
+    <ul>
+        <li><span class="status status-live">Active</span> Schedule is running and will generate invoices automatically</li>
+        <li><span class="status">Paused</span> Schedule is temporarily stopped and won't generate invoices</li>
+    </ul>
+</aside>
 {% endblock %}
